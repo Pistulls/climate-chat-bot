@@ -30,6 +30,8 @@ const STYLES: [Style, string][] = [
   ["match", "Match their tone"],
   ["neutral", "Neutral"],
 ];
+// The chat card's heading, collapsed (where it is the button that opens the card) and open.
+const TITLE = "Welcome to the climate sceptic chat bot";
 const FORM_DELAY_MS = 4000;
 
 const WAIT_STEP_MS = 5000;
@@ -85,26 +87,11 @@ export default function App() {
 
   let resetFormWidget: (() => void) | undefined;
 
-  // The chat card arrives collapsed to its title row ("Start Chat") and expands downwards
-  // on click. Its top is fixed where the full card's top would sit when centred, so the
-  // expansion never shifts it.
+  // The chat card arrives collapsed to its title and subtitle, near the top of the page,
+  // and expands downwards when the title is clicked, using the page below it.
   const [open, setOpen] = createSignal(false);
   const [settled, setSettled] = createSignal(false); // expansion finished: stop clipping
-  const [cardTop, setCardTop] = createSignal(0);
-  let chatCard: HTMLDivElement | undefined;
-  let chatBodyInner: HTMLDivElement | undefined;
   let commentBox: HTMLTextAreaElement | undefined;
-
-  function placeCard() {
-    if (open() || !chatCard || !chatBodyInner) return;
-    const fullHeight = chatCard.offsetHeight + chatBodyInner.scrollHeight;
-    setCardTop(Math.max(16, (window.innerHeight - fullHeight) / 2));
-  }
-
-  onSettled(() => {
-    window.addEventListener("resize", placeCard);
-    return () => window.removeEventListener("resize", placeCard);
-  });
 
   // The Platform info tooltip: shown while hovered, while focused from the keyboard, or
   // after a click or tap (for touch screens) until Escape or a press anywhere else.
@@ -255,17 +242,9 @@ export default function App() {
         </Show>
 
         <Show when={showForm()}>
-          <div
-            class="card enter"
-            style={{ "margin-top": `${cardTop()}px` }}
-            ref={(el) => {
-              chatCard = el;
-              requestAnimationFrame(placeCard);
-            }}
-          >
-            <Show
-              when={open()}
-              fallback={
+          <div class="card enter">
+            <h1>
+              <Show when={!open()} fallback={TITLE}>
                 <button
                   type="button"
                   class="start"
@@ -273,16 +252,18 @@ export default function App() {
                   aria-controls="chat-body"
                   onClick={openChat}
                 >
-                  Start Chat
+                  {TITLE}
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 9l6 6 6-6" />
                   </svg>
                 </button>
-              }
-            >
-              <h1>Climate Chat</h1>
-            </Show>
+              </Show>
+            </h1>
+            <p class="intro subtitle" hidden={!composing()}>
+              Type or paste a social media opinion you think is incorrect and the chat bot will
+              respond with a factual reply based on reliable sources
+            </p>
 
             <div
               id="chat-body"
@@ -292,11 +273,7 @@ export default function App() {
                 if (e.target === e.currentTarget && open()) setSettled(true);
               }}
             >
-              <div class="expander-inner" ref={chatBodyInner}>
-                <p class="intro" hidden={!composing()}>
-                  Paste a climate-sceptic comment and get a short, sourced reply.
-                </p>
-
+              <div class="expander-inner">
                 <form
                   hidden={!composing()}
                   onSubmit={(e) => {

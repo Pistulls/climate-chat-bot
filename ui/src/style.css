@@ -110,13 +110,20 @@ body {
   }
 }
 
-/* The chat card hangs from a fixed top (App.tsx, placeCard) so it can grow downwards. */
+/* The chat card sits near the top of the page so it can grow downwards into the rest. */
 .overlay.top-anchored {
   place-items: start center;
-  padding-top: 0;
+  padding-top: 1.5rem;
 }
 
-/* Collapsed, the card is just this title-sized row. */
+/* Clear of the Sources link (top right) where the card would run under it. */
+@media (max-width: 62rem) {
+  .overlay.top-anchored {
+    padding-top: 4.5rem;
+  }
+}
+
+/* Collapsed, the title is the button that opens the card. */
 .start {
   display: flex;
   align-items: center;
@@ -163,6 +170,22 @@ body {
 
 .expander.settled .expander-inner {
   overflow: visible;
+}
+
+/* The subtitle's gap to the form lives inside the expander, so the collapsed card ends at
+   the subtitle and the gap grows in with the form. */
+.intro.subtitle {
+  margin: 0.5rem 0 0;
+}
+
+.expander-inner::before {
+  content: "";
+  display: block;
+  height: 2rem;
+}
+
+.subtitle[hidden] + .expander .expander-inner::before {
+  height: 1rem;
 }
 
 /* --- Examples: the hint above the comment box and its modal --- */
