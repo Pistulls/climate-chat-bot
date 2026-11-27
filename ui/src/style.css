@@ -58,6 +58,23 @@ body {
   transform-origin: 50% 50%;
 }
 
+/* "Clean energy takes over" fades in over the first part's last frame (Scene.tsx). */
+.stage.fade-in {
+  animation: stage-fade-in 0.8s ease both;
+}
+
+@keyframes stage-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.fade-in {
+    animation: none;
+  }
+}
+
 /* --- Cards centred over it --- */
 
 .overlay {
@@ -793,7 +810,7 @@ a:focus-visible {
 }
 
 /* --- While waiting and after: the comment as sent, then the turbine or the answer --- */
-/* Class names here must not match the road scene's (scene/road-scene.css has .bubble,
+/* Class names here must not match the road scene's (scene/scene.css has .bubble,
    .rotor, .sway and others), or the scene's animations apply to them. */
 
 .comment-bubble {

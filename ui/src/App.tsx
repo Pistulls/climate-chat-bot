@@ -153,6 +153,8 @@ export default function App() {
   // form is hidden, not removed, so its Turnstile widget keeps fetching tokens for Retry.
   const composing = () => !busy() && result() === null;
   const [sentComment, setSentComment] = createSignal("");
+  // The backdrop's second part plays from the first send and stays (Scene.tsx).
+  const [sentOnce, setSentOnce] = createSignal(false);
   // The button's words while a reply is being written, moving on every WAIT_STEP_MS: the
   // cheap models can be slow, so the page owns up to it.
   const [waitStage, setWaitStage] = createSignal(0);
@@ -166,6 +168,7 @@ export default function App() {
     const t = token();
     if (t === null || busy()) return;
     setSentComment(comment());
+    setSentOnce(true);
     setBusy(true);
     setResult(null);
     setCopied(false);
@@ -210,7 +213,7 @@ export default function App() {
 
   return (
     <>
-      <Scene />
+      <Scene renewed={sentOnce()} />
       <a class="sources-link" href="/sources">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
