@@ -27,7 +27,7 @@ uv pip install --quiet \
   --only-binary :all: \
   --requirement "$out/requirements.txt"
 
-rsync -a --exclude '__pycache__' --exclude 'ingest/' "$root/src/climate_chat" "$pkg/"
+rsync -a --exclude '__pycache__' --exclude 'ingest/' "$root/service/src/climate_chat" "$pkg/"
 printf 'from climate_chat.service import handler  # noqa: F401\n' > "$pkg/handler.py"
 
 # Drop bytecode caches and test suites shipped inside wheels; they only add size.
