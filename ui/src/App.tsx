@@ -9,6 +9,7 @@
 
 import { createSignal, For, onSettled, Show } from "solid-js";
 
+import AngryAvatar from "./AngryAvatar.tsx";
 import { CAPS, type ChatResult, isLinkable, type Platform, postChat, type Style } from "./api.ts";
 import { EXAMPLES, randomExample } from "./examples.ts";
 import Scene from "./Scene.tsx";
@@ -31,11 +32,11 @@ const STYLES: [Style, string][] = [
 ];
 const FORM_DELAY_MS = 4000;
 
-const WAIT_STEP_MS = 3000;
+const WAIT_STEP_MS = 5000;
 const WAIT_LABELS = [
-  "Writing a sourced reply…",
-  "This is taking a while, I wonder why? 🤨",
-  "Oh, it's because I don't want to pay the big money for the fast models when it's public on the internet 😜",
+  "Generating response",
+    "Just waiting for the LLM to respond",
+    "Ok, taking a long time, the LLM seems to be very slow today"
 ];
 
 function prefersReducedMotion(): boolean {
@@ -437,7 +438,11 @@ export default function App() {
                 <Show when={!composing()}>
                   <figure class="comment-bubble">
                     <blockquote>“{sentComment()}”</blockquote>
-                    <figcaption>Your comment</figcaption>
+                    <figcaption>
+                      <Show when={busy()}>
+                        <AngryAvatar />
+                      </Show>
+                    </figcaption>
                   </figure>
                 </Show>
 
