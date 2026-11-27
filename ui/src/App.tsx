@@ -13,6 +13,7 @@ import { CAPS, type ChatResult, isLinkable, type Platform, postChat, type Style 
 import { EXAMPLES, randomExample } from "./examples.ts";
 import Scene from "./Scene.tsx";
 import { charCount } from "./text.ts";
+import TurbineLoader from "./TurbineLoader.tsx";
 import Widget from "./Widget.tsx";
 
 const PLATFORMS: [Platform, string][] = [
@@ -159,6 +160,11 @@ export default function App() {
     const r = result();
     return r && !r.ok ? r : null;
   };
+  // Three views share the card: the form while composing; then the comment as sent, in a
+  // speech bubble, above the turbine while waiting and above the answer once it lands. The
+  // form is hidden, not removed, so its Turnstile widget keeps fetching tokens for Retry.
+  const composing = () => !busy() && result() === null;
+  const [sentComment, setSentComment] = createSignal("");
   // The button's words while a reply is being written, moving on every WAIT_STEP_MS: the
   // cheap models can be slow, so the page owns up to it.
   const [waitStage, setWaitStage] = createSignal(0);
@@ -171,6 +177,7 @@ export default function App() {
   async function send() {
     const t = token();
     if (t === null || busy()) return;
+    setSentComment(comment());
     setBusy(true);
     setResult(null);
     setCopied(false);
@@ -200,6 +207,13 @@ export default function App() {
     setThread("");
     setResult(null);
     setCopied(false);
+    requestAnimationFrame(() => commentBox?.focus());
+  }
+
+  /** Back to the form after an error, with the comment as it was. */
+  function editComment() {
+    setResult(null);
+    requestAnimationFrame(() => commentBox?.focus());
   }
 
   function copy(text: string) {
@@ -278,9 +292,12 @@ export default function App() {
               }}
             >
               <div class="expander-inner" ref={chatBodyInner}>
-                <p class="intro">Paste a climate-sceptic comment and get a short, sourced reply.</p>
+                <p class="intro" hidden={!composing()}>
+                  Paste a climate-sceptic comment and get a short, sourced reply.
+                </p>
 
                 <form
+                  hidden={!composing()}
                   onSubmit={(e) => {
                     e.preventDefault();
                     void send();
@@ -417,15 +434,31 @@ export default function App() {
                   </button>
                 </form>
 
+                <Show when={!composing()}>
+                  <figure class="comment-bubble">
+                    <blockquote>“{sentComment()}”</blockquote>
+                    <figcaption>Your comment</figcaption>
+                  </figure>
+                </Show>
+
+                <Show when={busy()}>
+                  <TurbineLoader status={WAIT_LABELS[waitStage()]} />
+                </Show>
+
                 <Show when={failure()}>
                   {(f) => (
                     <section class="error" role="alert">
                       <p>{f().message}</p>
-                      <Show when={f().retry}>
-                        <button type="button" disabled={!ready()} onClick={() => void send()}>
-                          {token() === null ? "Waiting for the bot check…" : "Retry"}
+                      <div class="reply-actions">
+                        <Show when={f().retry}>
+                          <button type="button" disabled={!ready()} onClick={() => void send()}>
+                            {token() === null ? "Waiting for the bot check…" : "Retry"}
+                          </button>
+                        </Show>
+                        <button type="button" onClick={editComment}>
+                          Edit comment
                         </button>
-                      </Show>
+                      </div>
                     </section>
                   )}
                 </Show>
@@ -433,7 +466,9 @@ export default function App() {
                 <Show when={reply()}>
                   {(r) => (
                     <section class="reply">
-                      <h2>Reply</h2>
+                      <h2 tabindex="-1" ref={(el) => requestAnimationFrame(() => el.focus())}>
+                        Reply
+                      </h2>
                       <p class="reply-text">{r().reply}</p>
                       <div class="reply-actions">
                         <button type="button" onClick={() => copy(r().reply)}>

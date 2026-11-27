@@ -26,6 +26,11 @@
   box-sizing: border-box;
 }
 
+/* `hidden` always wins, even over a rule that sets display (the form is a grid). */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--scene-sky);
@@ -764,6 +769,107 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* --- While waiting and after: the comment as sent, then the turbine or the answer --- */
+/* Class names here must not match the road scene's (scene/road-scene.css has .bubble,
+   .rotor, .sway and others), or the scene's animations apply to them. */
+
+.comment-bubble {
+  margin: 0 0 1.75rem;
+}
+
+.comment-bubble blockquote {
+  position: relative;
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  border-radius: 14px;
+  background: #eef2f1;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The tail, bottom left, pointing at the caption. */
+.comment-bubble blockquote::after {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  bottom: -10px;
+  border-width: 10px 10px 0 0;
+  border-style: solid;
+  border-color: #eef2f1 transparent transparent;
+}
+
+.comment-bubble figcaption {
+  margin: 0.75rem 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.loader-turbine {
+  display: block;
+  width: min(11rem, 50vw);
+  height: auto;
+  overflow: visible;
+}
+
+.loader-rotor {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: loader-spin 3s linear infinite;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: loader-sway 3s ease-in-out infinite;
+}
+
+@keyframes loader-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.loader-status {
+  min-height: 3em; /* room for the longest message, so nothing jumps as it changes */
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-rotor,
+  .loader-sway {
+    animation: none;
+  }
+}
+
+section.error .reply-actions {
+  margin-top: 0.75rem;
+}
+
+section.error .reply-actions button {
+  margin-top: 0;
+}
+
 /* --- Results --- */
 
 .notice {
@@ -884,4 +990,10 @@ a:hover {
   .reply {
     padding: 1.25rem;
   }
+}
+
+/* Under the speech bubble, the bubble's own margin is the gap. */
+.comment-bubble ~ .reply,
+.comment-bubble ~ section.error {
+  margin-top: 0;
 }
