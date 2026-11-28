@@ -158,6 +158,10 @@ export default function App() {
   // The reply's panel can be put away to see the scene, and brought back from the top bar.
   // Hidden, not removed, for the same reason as the form above.
   const [panelClosed, setPanelClosed] = createSignal(false);
+  // The model's credit is spent (the API's sold_out): back to the form, comment kept, with a
+  // banner across it and every control disabled. Only a reload clears it, as nothing works
+  // until the credit is topped up.
+  const [soldOut, setSoldOut] = createSignal<string | null>(null);
   let reopenButton: HTMLButtonElement | undefined;
   let panelCloseButton: HTMLButtonElement | undefined;
   function closePanel() {
@@ -194,7 +198,12 @@ export default function App() {
         { comment: comment(), subject: subject(), thread: thread(), platform: platform(), style: style() },
         t,
       );
-      setResult(r);
+      if (!r.ok && r.code === "sold_out") {
+        setSoldOut(r.message);
+        setResult(null);
+      } else {
+        setResult(r);
+      }
     } finally {
       timers.forEach(clearTimeout);
       setWaitStage(0);
@@ -312,11 +321,23 @@ export default function App() {
               <div class="expander-inner">
                 <form
                   hidden={!composing()}
+                  class={{ "sold-out": soldOut() !== null }}
                   onSubmit={(e) => {
                     e.preventDefault();
                     void send();
                   }}
                 >
+                  <Show when={soldOut()}>
+                    {(message) => (
+                      <div class="sold-out-banner" role="alert">
+                        <strong>Sold Out</strong>
+                        <span>{message()}</span>
+                      </div>
+                    )}
+                  </Show>
+                  {/* disabled reaches every field and button inside; inert also stops the
+                      summary toggling and keeps focus out. */}
+                  <fieldset class="form-lock" disabled={soldOut() !== null} inert={soldOut() !== null}>
                   <p class="examples-hint">
                     See some{" "}
                     <button
@@ -446,6 +467,7 @@ export default function App() {
                   <button type="submit" disabled={!ready()} aria-busy={busy() ? "true" : undefined}>
                     {buttonLabel()}
                   </button>
+                  </fieldset>
                 </form>
 
                 <Show when={!composing()}>

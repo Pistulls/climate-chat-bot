@@ -297,11 +297,11 @@ def test_no_licence_filter_by_default():
     assert "filter" not in sources.queries[0]
 
 
-def test_credit_cap_is_503():
+def test_credit_cap_is_sold_out():
     pipeline, *_ = make(FakeChat(classify=[CreditCapReached("spent")]))
     with pytest.raises(ApiError) as info:
         run(pipeline)
-    assert (info.value.status, info.value.code) == (503, "unavailable")
+    assert (info.value.status, info.value.code) == (503, "sold_out")
 
 
 def test_model_api_error_is_502():

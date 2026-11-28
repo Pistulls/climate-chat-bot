@@ -18,7 +18,7 @@ import openai
 from climate_chat.config import ServiceSettings
 from climate_chat.openrouter import ChatResult, ContentBlocked, CreditCapReached, EmbeddingError
 from climate_chat.service import prompts
-from climate_chat.service.api import unavailable, upstream_error
+from climate_chat.service.api import sold_out, upstream_error
 from climate_chat.service.cache import AnswerCache, Sources
 from climate_chat.service.cards import AnswerCard, Classification
 from climate_chat.service.checks import check_card, check_reply
@@ -121,7 +121,7 @@ class Pipeline:
             print(f"comment blocked by OpenRouter: {e}")
             return PipelineResult(BLOCKED_REPLY, [], None, False, "blocked")
         except CreditCapReached:
-            raise unavailable() from None
+            raise sold_out() from None
         except (openai.OpenAIError, EmbeddingError) as e:
             raise upstream_error() from e
 
