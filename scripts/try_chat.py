@@ -8,7 +8,7 @@
     uv run python scripts/try_chat.py "..." --use-cache    # read/write the dev response cache
 
 By default the cache is bypassed (no read, no write), so Facts always runs and prompt
-changes in src/climate_chat/service/prompts.py show up straight away. Uses .env (dev key).
+changes in service/src/climate_chat/service/prompts.py show up straight away. Uses .env (dev key).
 """
 
 import argparse

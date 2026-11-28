@@ -9,10 +9,12 @@
 
 import { createSignal, For, onSettled, Show } from "solid-js";
 
+import AngryAvatar from "./AngryAvatar.tsx";
 import { CAPS, type ChatResult, isLinkable, type Platform, postChat, type Style } from "./api.ts";
 import { EXAMPLES, randomExample } from "./examples.ts";
 import Scene from "./Scene.tsx";
 import { charCount } from "./text.ts";
+import TurbineLoader from "./TurbineLoader.tsx";
 import Widget from "./Widget.tsx";
 
 const PLATFORMS: [Platform, string][] = [
@@ -28,13 +30,15 @@ const STYLES: [Style, string][] = [
   ["match", "Match their tone"],
   ["neutral", "Neutral"],
 ];
+// The chat card's heading, collapsed and open.
+const TITLE = "Welcome to the climate sceptic chat bot";
 const FORM_DELAY_MS = 4000;
 
-const WAIT_STEP_MS = 3000;
+const WAIT_STEP_MS = 5000;
 const WAIT_LABELS = [
-  "Writing a sourced reply…",
-  "This is taking a while, I wonder why? 🤨",
-  "Oh, it's because I don't want to pay the big money for the fast models when it's public on the internet 😜",
+  "Generating response",
+    "Just waiting for the LLM to respond",
+    "Ok, taking a long time, the LLM seems to be very slow today"
 ];
 
 function prefersReducedMotion(): boolean {
@@ -83,26 +87,11 @@ export default function App() {
 
   let resetFormWidget: (() => void) | undefined;
 
-  // The chat card arrives collapsed to its title row ("Start Chat") and expands downwards
-  // on click. Its top is fixed where the full card's top would sit when centred, so the
-  // expansion never shifts it.
+  // The chat card arrives collapsed to its title, subtitle and Begin button, near the top
+  // of the page, and expands downwards when Begin is clicked, using the page below it.
   const [open, setOpen] = createSignal(false);
   const [settled, setSettled] = createSignal(false); // expansion finished: stop clipping
-  const [cardTop, setCardTop] = createSignal(0);
-  let chatCard: HTMLDivElement | undefined;
-  let chatBodyInner: HTMLDivElement | undefined;
   let commentBox: HTMLTextAreaElement | undefined;
-
-  function placeCard() {
-    if (open() || !chatCard || !chatBodyInner) return;
-    const fullHeight = chatCard.offsetHeight + chatBodyInner.scrollHeight;
-    setCardTop(Math.max(16, (window.innerHeight - fullHeight) / 2));
-  }
-
-  onSettled(() => {
-    window.addEventListener("resize", placeCard);
-    return () => window.removeEventListener("resize", placeCard);
-  });
 
   // The Platform info tooltip: shown while hovered, while focused from the keyboard, or
   // after a click or tap (for touch screens) until Escape or a press anywhere else.
@@ -159,6 +148,26 @@ export default function App() {
     const r = result();
     return r && !r.ok ? r : null;
   };
+  // Three views share the card: the form while composing; then the comment as sent, in a
+  // speech bubble, above the turbine while waiting and above the answer once it lands. The
+  // form is hidden, not removed, so its Turnstile widget keeps fetching tokens for Retry.
+  const composing = () => !busy() && result() === null;
+  const [sentComment, setSentComment] = createSignal("");
+  // The backdrop's second part plays from the first send and stays (Scene.tsx).
+  const [sentOnce, setSentOnce] = createSignal(false);
+  // The reply's panel can be put away to see the scene, and brought back from the top bar.
+  // Hidden, not removed, for the same reason as the form above.
+  const [panelClosed, setPanelClosed] = createSignal(false);
+  let reopenButton: HTMLButtonElement | undefined;
+  let panelCloseButton: HTMLButtonElement | undefined;
+  function closePanel() {
+    setPanelClosed(true);
+    requestAnimationFrame(() => reopenButton?.focus());
+  }
+  function reopenPanel() {
+    setPanelClosed(false);
+    requestAnimationFrame(() => panelCloseButton?.focus());
+  }
   // The button's words while a reply is being written, moving on every WAIT_STEP_MS: the
   // cheap models can be slow, so the page owns up to it.
   const [waitStage, setWaitStage] = createSignal(0);
@@ -171,6 +180,8 @@ export default function App() {
   async function send() {
     const t = token();
     if (t === null || busy()) return;
+    setSentComment(comment());
+    setSentOnce(true);
     setBusy(true);
     setResult(null);
     setCopied(false);
@@ -200,6 +211,13 @@ export default function App() {
     setThread("");
     setResult(null);
     setCopied(false);
+    requestAnimationFrame(() => commentBox?.focus());
+  }
+
+  /** Back to the form after an error, with the comment as it was. */
+  function editComment() {
+    setResult(null);
+    requestAnimationFrame(() => commentBox?.focus());
   }
 
   function copy(text: string) {
@@ -208,8 +226,18 @@ export default function App() {
 
   return (
     <>
-      <Scene />
-      <a class="sources-link" href="/sources">
+      <Scene renewed={sentOnce()} />
+      <nav class="top-actions" aria-label="Page">
+        <Show when={panelClosed()}>
+          <button type="button" class="top-pill" ref={reopenButton} onClick={reopenPanel}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z" />
+            </svg>
+            <span>Show Chat</span>
+          </button>
+        </Show>
+        <a class="top-pill" href="/sources">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
@@ -218,6 +246,7 @@ export default function App() {
         </svg>
         <span>Sources</span>
       </a>
+      </nav>
       <main class={["overlay", { "top-anchored": showForm() }]}>
         <Show when={!showForm()}>
           <section class={["card", "gate", { leaving: verified() }]} aria-hidden={verified() ? "true" : undefined}>
@@ -240,33 +269,36 @@ export default function App() {
         </Show>
 
         <Show when={showForm()}>
-          <div
-            class="card enter"
-            style={{ "margin-top": `${cardTop()}px` }}
-            ref={(el) => {
-              chatCard = el;
-              requestAnimationFrame(placeCard);
-            }}
-          >
-            <Show
-              when={open()}
-              fallback={
-                <button
-                  type="button"
-                  class="start"
-                  aria-expanded="false"
-                  aria-controls="chat-body"
-                  onClick={openChat}
-                >
-                  Start Chat
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </button>
-              }
-            >
-              <h1>Climate Chat</h1>
+          <div class="card enter" hidden={panelClosed()}>
+            <Show when={reply()}>
+              <button
+                type="button"
+                class="close card-close"
+                aria-label="Hide this panel"
+                ref={panelCloseButton}
+                onClick={closePanel}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </Show>
+            <h1>{TITLE}</h1>
+            <p class="intro subtitle" hidden={!composing()}>
+              Type or paste a social media opinion you think is incorrect and the chat bot will
+              respond with a factual reply based on reliable sources
+            </p>
+            <Show when={!open()}>
+              <button
+                type="button"
+                class="begin"
+                aria-expanded="false"
+                aria-controls="chat-body"
+                onClick={openChat}
+              >
+                Begin
+              </button>
             </Show>
 
             <div
@@ -277,10 +309,9 @@ export default function App() {
                 if (e.target === e.currentTarget && open()) setSettled(true);
               }}
             >
-              <div class="expander-inner" ref={chatBodyInner}>
-                <p class="intro">Paste a climate-sceptic comment and get a short, sourced reply.</p>
-
+              <div class="expander-inner">
                 <form
+                  hidden={!composing()}
                   onSubmit={(e) => {
                     e.preventDefault();
                     void send();
@@ -417,15 +448,35 @@ export default function App() {
                   </button>
                 </form>
 
+                <Show when={!composing()}>
+                  <figure class="comment-bubble">
+                    <blockquote>“{sentComment()}”</blockquote>
+                    <figcaption>
+                      <Show when={busy()}>
+                        <AngryAvatar />
+                      </Show>
+                    </figcaption>
+                  </figure>
+                </Show>
+
+                <Show when={busy()}>
+                  <TurbineLoader status={WAIT_LABELS[waitStage()]} />
+                </Show>
+
                 <Show when={failure()}>
                   {(f) => (
                     <section class="error" role="alert">
                       <p>{f().message}</p>
-                      <Show when={f().retry}>
-                        <button type="button" disabled={!ready()} onClick={() => void send()}>
-                          {token() === null ? "Waiting for the bot check…" : "Retry"}
+                      <div class="reply-actions">
+                        <Show when={f().retry}>
+                          <button type="button" disabled={!ready()} onClick={() => void send()}>
+                            {token() === null ? "Waiting for the bot check…" : "Retry"}
+                          </button>
+                        </Show>
+                        <button type="button" onClick={editComment}>
+                          Edit comment
                         </button>
-                      </Show>
+                      </div>
                     </section>
                   )}
                 </Show>
@@ -433,7 +484,9 @@ export default function App() {
                 <Show when={reply()}>
                   {(r) => (
                     <section class="reply">
-                      <h2>Reply</h2>
+                      <h2 tabindex="-1" ref={(el) => requestAnimationFrame(() => el.focus())}>
+                        Reply
+                      </h2>
                       <p class="reply-text">{r().reply}</p>
                       <div class="reply-actions">
                         <button type="button" onClick={() => copy(r().reply)}>

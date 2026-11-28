@@ -5,8 +5,7 @@ name: Service
 on:
   pull_request:
     paths:
-      - "src/**"
-      - "tests/**"
+      - "service/**"
       - "eval/**"
       - "pyproject.toml"
       - "uv.lock"
@@ -15,7 +14,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/**"
+      - "service/src/**"
       - "pyproject.toml"
       - "uv.lock"
       - "scripts/build_lambda.sh"
@@ -45,7 +44,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Lint
-        run: uv run ruff check . && uv run ruff format --check src tests
+        run: uv run ruff check . && uv run ruff format --check service
 
       # Unit tests only: live tests (-m live) need OpenRouter and the dev AWS stores.
       - name: Test

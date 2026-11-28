@@ -1,5 +1,8 @@
-/* "Road being built" from the Go Touch Some Grass design canvas, copied verbatim
-   (keyframes and the classes that use them). Scene.tsx scales the 1440x900 stage.
+/* The two backdrop scenes from the Go Touch Some Grass design canvas, copied verbatim
+   (keyframes and the classes that use them): "Road, fields and coal being built" plays
+   on load, and "Clean energy takes over" when the first comment is sent (Scene.tsx).
+   This is the second scene's stylesheet; the first uses the same rules, bar the three
+   at the end, where its coal works start once built rather than mid-loop.
    Reduced motion pauses everything, so the scene holds still. */
 @keyframes px1{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
 @keyframes px2{0%,100%{transform:translateX(0)}50%{transform:translateX(-16px)}}
@@ -53,44 +56,29 @@
 @keyframes shimmer{0%,100%{transform:translateX(0);opacity:1}50%{transform:translateX(12px);opacity:.4}}
 .ripple{transform-box:fill-box;transform-origin:50% 50%;animation:ripple 4s ease-out infinite}
 @keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
-.trkA{animation:trkA 18s linear infinite;animation-delay:-0s}
-@keyframes trkA{0%{transform:translate(690.0px,743.6px) rotate(-21.73deg) scale(0.80,0.80)}5.6%{transform:translate(724.6px,729.2px) rotate(-23.59deg) scale(0.80,0.80)}8.3%{transform:translate(759.3px,713.4px) rotate(-25.37deg) scale(0.80,0.80)}10.9%{transform:translate(793.9px,696.3px) rotate(-27.08deg) scale(0.80,0.80)}13.6%{transform:translate(828.6px,678.0px) rotate(-28.71deg) scale(0.80,0.80)}16.2%{transform:translate(863.2px,658.4px) rotate(-30.28deg) scale(0.80,0.80)}18.9%{transform:translate(897.9px,637.5px) rotate(-31.77deg) scale(0.80,0.80)}21.5%{transform:translate(932.5px,615.4px) rotate(-33.20deg) scale(0.80,0.80)}24.1%{transform:translate(967.1px,595.0px) rotate(-16.12deg) scale(0.80,0.80)}26.8%{transform:translate(1001.8px,584.4px) rotate(-17.69deg) scale(0.80,0.80)}29.4%{transform:translate(1036.4px,574.2px) rotate(-15.31deg) scale(0.80,0.80)}32.1%{transform:translate(1071.1px,565.5px) rotate(-12.91deg) scale(0.80,0.80)}34.7%{transform:translate(1105.7px,558.3px) rotate(-10.48deg) scale(0.80,0.80)}37.4%{transform:translate(1140.4px,552.6px) rotate(-8.05deg) scale(0.80,0.80)}40.0%{transform:translate(1175.0px,548.5px) rotate(-5.63deg) scale(0.80,0.80)}55%{transform:translate(1175.0px,548.5px) rotate(-5.63deg) scale(0.80,0.80)}58.0%{transform:translate(1206.8px,546.0px) rotate(-3.41deg) scale(0.80,0.80)}61.0%{transform:translate(1238.6px,544.7px) rotate(-1.20deg) scale(0.80,0.80)}64.0%{transform:translate(1270.4px,544.6px) rotate(0.98deg) scale(0.80,0.80)}67.0%{transform:translate(1302.1px,545.8px) rotate(3.13deg) scale(0.80,0.80)}70.0%{transform:translate(1333.9px,548.1px) rotate(5.25deg) scale(0.80,0.80)}73.0%{transform:translate(1365.7px,551.6px) rotate(7.34deg) scale(0.80,0.80)}76.0%{transform:translate(1397.5px,556.3px) rotate(9.38deg) scale(0.80,0.80)}79.0%{transform:translate(1429.3px,562.1px) rotate(11.37deg) scale(0.80,0.80)}82.0%{transform:translate(1461.1px,569.1px) rotate(13.32deg) scale(0.80,0.80)}85.0%{transform:translate(1492.9px,577.2px) rotate(15.22deg) scale(0.80,0.80)}88.0%{transform:translate(1524.6px,586.4px) rotate(17.06deg) scale(0.80,0.80)}91.0%{transform:translate(1556.4px,596.7px) rotate(18.85deg) scale(0.80,0.80)}94.0%{transform:translate(1588.2px,605.0px) rotate(0.00deg) scale(0.80,0.80)}97.0%{transform:translate(1620.0px,605.0px) rotate(0.00deg) scale(0.80,0.80)}100%{transform:translate(1620.0px,605.0px) rotate(0.00deg) scale(0.80,0.80)}}
-.trkB{animation:trkB 20s linear infinite;animation-delay:-6s}
-@keyframes trkB{0%{transform:translate(1620.0px,605.0px) rotate(0.00deg) scale(-0.80,0.80)}5.6%{transform:translate(1598.6px,605.0px) rotate(0.00deg) scale(-0.80,0.80)}8.3%{transform:translate(1577.1px,604.0px) rotate(19.98deg) scale(-0.80,0.80)}10.9%{transform:translate(1555.7px,596.4px) rotate(18.81deg) scale(-0.80,0.80)}13.6%{transform:translate(1534.3px,589.4px) rotate(17.61deg) scale(-0.80,0.80)}16.2%{transform:translate(1512.9px,582.8px) rotate(16.38deg) scale(-0.80,0.80)}18.9%{transform:translate(1491.4px,576.8px) rotate(15.13deg) scale(-0.80,0.80)}21.5%{transform:translate(1470.0px,571.2px) rotate(13.86deg) scale(-0.80,0.80)}24.1%{transform:translate(1448.6px,566.2px) rotate(12.56deg) scale(-0.80,0.80)}26.8%{transform:translate(1427.1px,561.7px) rotate(11.24deg) scale(-0.80,0.80)}29.4%{transform:translate(1405.7px,557.7px) rotate(9.90deg) scale(-0.80,0.80)}32.1%{transform:translate(1384.3px,554.2px) rotate(8.54deg) scale(-0.80,0.80)}34.7%{transform:translate(1362.9px,551.2px) rotate(7.15deg) scale(-0.80,0.80)}37.4%{transform:translate(1341.4px,548.8px) rotate(5.75deg) scale(-0.80,0.80)}40.0%{transform:translate(1320.0px,546.9px) rotate(4.33deg) scale(-0.80,0.80)}55%{transform:translate(1320.0px,546.9px) rotate(4.33deg) scale(-0.80,0.80)}58.0%{transform:translate(1275.0px,544.7px) rotate(1.29deg) scale(-0.80,0.80)}61.0%{transform:translate(1230.0px,544.9px) rotate(-1.79deg) scale(-0.80,0.80)}64.0%{transform:translate(1185.0px,547.5px) rotate(-4.93deg) scale(-0.80,0.80)}67.0%{transform:translate(1140.0px,552.7px) rotate(-8.08deg) scale(-0.80,0.80)}70.0%{transform:translate(1095.0px,560.3px) rotate(-11.23deg) scale(-0.80,0.80)}73.0%{transform:translate(1050.0px,570.6px) rotate(-14.37deg) scale(-0.80,0.80)}76.0%{transform:translate(1005.0px,583.4px) rotate(-17.48deg) scale(-0.80,0.80)}79.0%{transform:translate(960.0px,597.1px) rotate(-25.73deg) scale(-0.80,0.80)}82.0%{transform:translate(915.0px,626.7px) rotate(-32.49deg) scale(-0.80,0.80)}85.0%{transform:translate(870.0px,654.4px) rotate(-30.58deg) scale(-0.80,0.80)}88.0%{transform:translate(825.0px,679.9px) rotate(-28.55deg) scale(-0.80,0.80)}91.0%{transform:translate(780.0px,703.3px) rotate(-26.40deg) scale(-0.80,0.80)}94.0%{transform:translate(735.0px,724.6px) rotate(-24.13deg) scale(-0.80,0.80)}97.0%{transform:translate(690.0px,743.6px) rotate(-21.73deg) scale(-0.80,0.80)}100%{transform:translate(690.0px,743.6px) rotate(-21.73deg) scale(-0.80,0.80)}}
-.trkC{animation:trkC 22s linear infinite;animation-delay:-11s}
-@keyframes trkC{0%{transform:translate(690.0px,743.6px) rotate(-21.73deg) scale(0.80,0.80)}5.6%{transform:translate(745.0px,720.0px) rotate(-24.65deg) scale(0.80,0.80)}8.3%{transform:translate(800.0px,693.2px) rotate(-27.37deg) scale(0.80,0.80)}10.9%{transform:translate(855.0px,663.1px) rotate(-29.91deg) scale(0.80,0.80)}13.6%{transform:translate(910.0px,629.9px) rotate(-32.28deg) scale(0.80,0.80)}16.2%{transform:translate(965.0px,595.6px) rotate(-16.01deg) scale(0.80,0.80)}18.9%{transform:translate(1020.0px,578.8px) rotate(-16.45deg) scale(0.80,0.80)}21.5%{transform:translate(1075.0px,564.6px) rotate(-12.63deg) scale(0.80,0.80)}24.1%{transform:translate(1130.0px,554.2px) rotate(-8.78deg) scale(0.80,0.80)}26.8%{transform:translate(1185.0px,547.5px) rotate(-4.93deg) scale(0.80,0.80)}29.4%{transform:translate(1240.0px,544.7px) rotate(-1.10deg) scale(0.80,0.80)}32.1%{transform:translate(1295.0px,545.4px) rotate(2.65deg) scale(0.80,0.80)}34.7%{transform:translate(1350.0px,549.7px) rotate(6.31deg) scale(0.80,0.80)}37.4%{transform:translate(1405.0px,557.6px) rotate(9.85deg) scale(0.80,0.80)}40.0%{transform:translate(1460.0px,568.8px) rotate(13.26deg) scale(0.80,0.80)}55%{transform:translate(1460.0px,568.8px) rotate(13.26deg) scale(0.80,0.80)}58.0%{transform:translate(1471.4px,571.6px) rotate(13.94deg) scale(0.80,0.80)}61.0%{transform:translate(1482.9px,574.5px) rotate(14.63deg) scale(0.80,0.80)}64.0%{transform:translate(1494.3px,577.5px) rotate(15.30deg) scale(0.80,0.80)}67.0%{transform:translate(1505.7px,580.7px) rotate(15.97deg) scale(0.80,0.80)}70.0%{transform:translate(1517.1px,584.1px) rotate(16.63deg) scale(0.80,0.80)}73.0%{transform:translate(1528.6px,587.6px) rotate(17.28deg) scale(0.80,0.80)}76.0%{transform:translate(1540.0px,591.2px) rotate(17.93deg) scale(0.80,0.80)}79.0%{transform:translate(1551.4px,595.0px) rotate(18.57deg) scale(0.80,0.80)}82.0%{transform:translate(1562.9px,598.9px) rotate(19.20deg) scale(0.80,0.80)}85.0%{transform:translate(1574.3px,602.9px) rotate(19.83deg) scale(0.80,0.80)}88.0%{transform:translate(1585.7px,605.0px) rotate(0.00deg) scale(0.80,0.80)}91.0%{transform:translate(1597.1px,605.0px) rotate(0.00deg) scale(0.80,0.80)}94.0%{transform:translate(1608.6px,605.0px) rotate(0.00deg) scale(0.80,0.80)}97.0%{transform:translate(1620.0px,605.0px) rotate(0.00deg) scale(0.80,0.80)}100%{transform:translate(1620.0px,605.0px) rotate(0.00deg) scale(0.80,0.80)}}
-.trkD{animation:trkD 19s linear infinite;animation-delay:-15s}
-@keyframes trkD{0%{transform:translate(1620.0px,605.0px) rotate(0.00deg) scale(-0.80,0.80)}5.6%{transform:translate(1578.6px,604.5px) rotate(17.36deg) scale(-0.80,0.80)}8.3%{transform:translate(1537.1px,590.3px) rotate(17.77deg) scale(-0.80,0.80)}10.9%{transform:translate(1495.7px,577.9px) rotate(15.38deg) scale(-0.80,0.80)}13.6%{transform:translate(1454.3px,567.5px) rotate(12.91deg) scale(-0.80,0.80)}16.2%{transform:translate(1412.9px,558.9px) rotate(10.35deg) scale(-0.80,0.80)}18.9%{transform:translate(1371.4px,552.4px) rotate(7.71deg) scale(-0.80,0.80)}21.5%{transform:translate(1330.0px,547.7px) rotate(4.99deg) scale(-0.80,0.80)}24.1%{transform:translate(1288.6px,545.1px) rotate(2.22deg) scale(-0.80,0.80)}26.8%{transform:translate(1247.1px,544.5px) rotate(-0.61deg) scale(-0.80,0.80)}29.4%{transform:translate(1205.7px,546.0px) rotate(-3.48deg) scale(-0.80,0.80)}32.1%{transform:translate(1164.3px,549.6px) rotate(-6.38deg) scale(-0.80,0.80)}34.7%{transform:translate(1122.9px,555.3px) rotate(-9.28deg) scale(-0.80,0.80)}37.4%{transform:translate(1081.4px,563.1px) rotate(-12.18deg) scale(-0.80,0.80)}40.0%{transform:translate(1040.0px,573.2px) rotate(-15.07deg) scale(-0.80,0.80)}55%{transform:translate(1040.0px,573.2px) rotate(-15.07deg) scale(-0.80,0.80)}58.0%{transform:translate(1015.0px,580.3px) rotate(-16.79deg) scale(-0.80,0.80)}61.0%{transform:translate(990.0px,588.2px) rotate(-17.31deg) scale(-0.80,0.80)}64.0%{transform:translate(965.0px,595.6px) rotate(-16.01deg) scale(-0.80,0.80)}67.0%{transform:translate(940.0px,610.5px) rotate(-33.50deg) scale(-0.80,0.80)}70.0%{transform:translate(915.0px,626.7px) rotate(-32.49deg) scale(-0.80,0.80)}73.0%{transform:translate(890.0px,642.3px) rotate(-31.44deg) scale(-0.80,0.80)}76.0%{transform:translate(865.0px,657.3px) rotate(-30.36deg) scale(-0.80,0.80)}79.0%{transform:translate(840.0px,671.6px) rotate(-29.24deg) scale(-0.80,0.80)}82.0%{transform:translate(815.0px,685.3px) rotate(-28.08deg) scale(-0.80,0.80)}85.0%{transform:translate(790.0px,698.3px) rotate(-26.89deg) scale(-0.80,0.80)}88.0%{transform:translate(765.0px,710.6px) rotate(-25.66deg) scale(-0.80,0.80)}91.0%{transform:translate(740.0px,722.3px) rotate(-24.39deg) scale(-0.80,0.80)}94.0%{transform:translate(715.0px,733.3px) rotate(-23.08deg) scale(-0.80,0.80)}97.0%{transform:translate(690.0px,743.6px) rotate(-21.73deg) scale(-0.80,0.80)}100%{transform:translate(690.0px,743.6px) rotate(-21.73deg) scale(-0.80,0.80)}}
 
 @keyframes pxroad{0%,100%{transform:translateX(0) skewX(0deg)}50%{transform:translateX(-26px) skewX(-6.2deg)}}
 .pxroad{animation:pxroad 22s ease-in-out infinite}
-.fadeout{animation:fadeout 2s 3s ease-in both}
+.fadeout{animation:fadeout 1s 1.5s ease-in both}
 @keyframes fadeout{to{opacity:0}}
-.pave{transform-box:view-box;transform-origin:0px 638px;animation:pave 8s 5s linear both}
+.pave{transform-box:view-box;transform-origin:0px 638px;animation:pave 4s 2.5s linear both}
 @keyframes pave{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.roller{animation:roller 8s 5s linear both}
+.roller{animation:roller 4s 2.5s linear both}
 @keyframes roller{0%{transform:translate(790.0px,638px) scale(.06);opacity:0}4%,92%{opacity:1}100%{transform:translate(803.5px,1000px) scale(1.25);opacity:0}}
-.paint{animation:paint 1.5s 13.5s ease-out both}
+.paint{animation:paint .75s 6.75s ease-out both}
 @keyframes paint{from{opacity:0}to{opacity:1}}
-.cone{transform-box:fill-box;transform-origin:50% 100%;animation:cone 16s linear both}
+.cone{transform-box:fill-box;transform-origin:50% 100%;animation:cone 8s linear both}
 @keyframes cone{0%,15%{transform:scale(0)}21%,90%{transform:scale(1)}97%,100%{transform:scale(0)}}
-.shoo{animation:shoo 3.5s 1.5s ease-in-out both}
+.shoo{animation:shoo 1.75s .75s ease-in-out both}
 @keyframes shoo{to{transform:translateX(-220px)}}
-.wilt{transform-box:fill-box;transform-origin:50% 100%;animation:wilt 1s 8.5s ease-in both}
+.wilt{transform-box:fill-box;transform-origin:50% 100%;animation:wilt .5s 4.25s ease-in both}
 @keyframes wilt{to{transform:scale(0)}}
-.bloom{transform-box:fill-box;transform-origin:50% 100%;animation:bloom 1s 15s cubic-bezier(.3,1.6,.6,1) both}
+.bloom{transform-box:fill-box;transform-origin:50% 100%;animation:bloom .5s 7.5s cubic-bezier(.3,1.6,.6,1) both}
 @keyframes bloom{from{transform:scale(0)}to{transform:scale(1)}}
 .beacon{animation:beacon .7s infinite}
 @keyframes beacon{0%,49%{opacity:1}50%,100%{opacity:.2}}
 .puff{transform-box:fill-box;transform-origin:50% 50%;animation:puff 1.2s ease-out infinite}
 @keyframes puff{from{transform:scale(.4);opacity:.9}to{transform:scale(1.4);opacity:0}}
-.wilt2{transform-box:fill-box;transform-origin:50% 100%;animation:wilt2 .6s cubic-bezier(.5,-0.5,.8,.5) both}
-@keyframes wilt2{to{transform:scale(0);opacity:0}}
-.rotor{transform-box:fill-box;transform-origin:50% 50%;animation:spin 5s linear infinite}
-.planeR{animation:planeR 30s linear infinite}
-@keyframes planeR{from{transform:translateX(-120px)}to{transform:translateX(1900px)}}
-.planeL{animation:planeL 30s linear infinite}
-@keyframes planeL{from{transform:translateX(1560px)}to{transform:translateX(-460px)}}
 .fall{transform-box:fill-box;transform-origin:50% 100%;animation:fall 1.6s both}
 @keyframes fall{0%{transform:rotate(0);opacity:1;animation-timing-function:ease-in-out}15%{transform:rotate(-4deg);animation-timing-function:cubic-bezier(.6,0,1,1)}60%{transform:rotate(var(--ang,84deg));opacity:1}100%{transform:rotate(var(--ang,84deg));opacity:0}}
 .run{transform-box:fill-box;transform-origin:50% 100%;animation:run 2.6s ease-in both}
@@ -103,14 +91,33 @@
 @keyframes fadeaway{to{opacity:0}}
 .smoke{transform-box:fill-box;transform-origin:50% 50%;animation:smoke 7s ease-out infinite}
 @keyframes smoke{0%{transform:translate(0,0) scale(.4);opacity:0}10%{opacity:.95}100%{transform:translate(60px,-190px) scale(3.4);opacity:0}}
-.gush{stroke-dasharray:5 7;animation:flow .5s linear infinite}
-.arm{transform-box:fill-box;transform-origin:50% 50%;animation:spin 7s linear infinite}
-.bubble{transform-box:fill-box;transform-origin:50% 50%;animation:bubble 3s ease-in-out infinite}
-@keyframes bubble{0%,100%{transform:scale(0);opacity:0}40%{transform:scale(1);opacity:1}70%{transform:scale(1.3);opacity:0}}
-.beam{transform-box:fill-box;transform-origin:50% 50%;animation:beam 1.6s ease-in-out infinite alternate}
-@keyframes beam{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
-.crank{transform-box:fill-box;transform-origin:50% 50%;animation:spin 3.2s linear infinite}
-.fell{transform-box:fill-box;transform-origin:50% 100%;animation:fell 4.2s 17s both}
+.beltcoal{stroke-dasharray:3 9;animation:beltflow .9s linear infinite}
+@keyframes beltflow{to{stroke-dashoffset:-12}}
+.drop{transform-box:fill-box;transform-origin:50% 50%;animation:drop .55s ease-in infinite}
+@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(20px);opacity:.4}}
+.loadwin{animation:loadwin 8.5s linear infinite;animation-delay:-2.5s;animation-fill-mode:backwards}
+@keyframes loadwin{0%,23.4%{opacity:0}23.6%,70.4%{opacity:1}70.6%,100%{opacity:0}}
+.dumpA,.dumpB{animation:dump 17s infinite backwards}
+.dumpA{animation-delay:-2.5s}.dumpB{animation-delay:-11s}
+@keyframes dump{0%{transform:translate(1700px,714px);animation-timing-function:ease-out}11.8%{transform:translate(1278px,714px)}35.3%{transform:translate(1278px,714px);animation-timing-function:ease-in}50%,100%{transform:translate(1700px,714px)}}
+.pile{transform-box:fill-box;transform-origin:50% 100%}
+.dumpApile,.dumpBpile{animation:pile 17s linear infinite backwards}
+.dumpApile{animation-delay:-2.5s}.dumpBpile{animation-delay:-11s}
+@keyframes pile{0%,11.8%{transform:scaleY(0)}35.3%,50%{transform:scaleY(1)}50.1%,100%{transform:scaleY(0)}}
+.fadein2{animation:fadein 1s both}
+.fadeaway2{animation:fadeaway .7s both}
+.rain{animation:rain .9s linear infinite}
+@keyframes rain{from{transform:translate(0,0)}to{transform:translate(-50px,960px)}}
+.planeR{animation:planeR 30s linear infinite}
+@keyframes planeR{from{transform:translateX(-120px)}to{transform:translateX(1900px)}}
+.planeL{animation:planeL 30s linear infinite}
+@keyframes planeL{from{transform:translateX(1560px)}to{transform:translateX(-460px)}}
+.returnr{animation:returnr 2.4s ease-out both}
+@keyframes returnr{0%{transform:translate(520px,0);opacity:0}10%{opacity:1}20%{transform:translate(420px,-12px)}35%{transform:translate(300px,0)}50%{transform:translate(190px,-12px)}65%{transform:translate(100px,0)}80%{transform:translate(35px,-6px)}100%{transform:translate(0,0);opacity:1}}
+.fillwater{transform-box:fill-box;transform-origin:50% 60%;animation:fillwater 2.6s cubic-bezier(.3,0,.3,1) both}
+@keyframes fillwater{from{transform:scale(.12,.08);opacity:0}15%{opacity:1}to{transform:scale(1,1);opacity:1}}
+.rotor{transform-box:fill-box;transform-origin:50% 50%;animation:spin 5s linear infinite}
+.fell{transform-box:fill-box;transform-origin:50% 100%;animation:fell 4.2s 9s both}
 @keyframes fell{0%{transform:rotate(0);animation-timing-function:ease-in-out}12%{transform:rotate(3deg);animation-timing-function:cubic-bezier(.6,0,1,1)}42%{transform:rotate(-86deg);animation-timing-function:ease-out}48%{transform:rotate(-80deg)}54%{transform:rotate(-86deg)}64%{transform:translateX(0) rotate(-86deg);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.5)}100%{transform:translateX(-1000px) rotate(-86deg);opacity:1}}
 .popout{transform-box:fill-box;transform-origin:50% 100%;animation:popout .5s cubic-bezier(.5,-0.6,.8,.5) both}
 @keyframes popout{from{transform:scale(1);opacity:1}to{transform:scale(0);opacity:0}}
@@ -131,3 +138,13 @@
 @keyframes rumble{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
 .still,.still *{animation-play-state:paused !important}
 @media (prefers-reduced-motion: reduce){.scene,.scene *{animation-play-state:paused !important}}
+
+/* "Road, fields and coal being built" only: its coal works wait to be built. */
+.part-build .loadwin{animation-delay:13.2s}
+.part-build .dumpA{animation-delay:13.2s}.part-build .dumpB{animation-delay:21.7s}
+.part-build .dumpApile{animation-delay:13.2s}.part-build .dumpBpile{animation-delay:21.7s}
+
+/* The front layer (grass, flowers, animals) holds still: anything moving in it makes the
+   browser redraw the whole layer every frame, and it was one of the costliest. The layer
+   still drifts with the others, and its one-off moments (wilt, bloom, popout, runf) play. */
+.px5 .blade,.px5 .nod,.px5 .bob,.px5 .graze,.px5 .graze2,.px5 .flick{animation:none}

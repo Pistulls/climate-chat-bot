@@ -31,8 +31,12 @@ default-groups = ["dev", "ingest"]
 requires = ["uv_build>=0.12,<0.13"]
 build-backend = "uv_build"
 
+# The package lives in service/src (next to ui/), not the default src/.
+[tool.uv.build-backend]
+module-root = "service/src"
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["service/tests"]
 addopts = "-ra -m 'not live'"
 # Live tests call OpenRouter and the dev AWS stores: uv run pytest -m live
 markers = ["live: calls real services (OpenRouter, dev AWS); skipped unless -m live"]
@@ -40,6 +44,8 @@ markers = ["live: calls real services (OpenRouter, dev AWS); skipped unless -m l
 [tool.ruff]
 line-length = 100
 target-version = "py314"
+# Where the first-party package (climate_chat) lives, for import sorting.
+src = ["service/src"]
 # The Lambda placeholder is deployed by Terraform; leave Infrastructure/ untouched.
 extend-exclude = ["Infrastructure"]
 

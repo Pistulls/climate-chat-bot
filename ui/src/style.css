@@ -26,6 +26,11 @@
   box-sizing: border-box;
 }
 
+/* `hidden` always wins, even over a rule that sets display (the form is a grid). */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--scene-sky);
@@ -51,6 +56,23 @@ body {
   width: 1440px;
   height: 900px;
   transform-origin: 50% 50%;
+}
+
+/* "Clean energy takes over" fades in over the first part's last frame (Scene.tsx). */
+.stage.fade-in {
+  animation: stage-fade-in 0.8s ease both;
+}
+
+@keyframes stage-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.fade-in {
+    animation: none;
+  }
 }
 
 /* --- Cards centred over it --- */
@@ -90,6 +112,22 @@ body {
 }
 
 /* The one orchestrated moment: the form arrives once the road is under way. */
+/* The reply's close icon, in the card's top-right corner. */
+.card:has(> .card-close) {
+  position: relative;
+}
+
+.card:has(> .card-close) h1 {
+  padding-right: 1.75rem; /* keep the title clear of the icon */
+}
+
+button.card-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  margin: 0;
+}
+
 .card.enter {
   animation: card-enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -105,38 +143,31 @@ body {
   }
 }
 
-/* The chat card hangs from a fixed top (App.tsx, placeCard) so it can grow downwards. */
+/* The chat card sits near the top of the page so it can grow downwards into the rest. */
 .overlay.top-anchored {
   place-items: start center;
-  padding-top: 0;
+  padding-top: 1.5rem;
 }
 
-/* Collapsed, the card is just this title-sized row. */
-.start {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 1.75rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  text-align: left;
+/* Clear of the Sources link (top right) where the card would run under it. */
+@media (max-width: 62rem) {
+  .overlay.top-anchored {
+    padding-top: 4.5rem;
+  }
 }
 
-.start svg {
-  flex: none;
-  color: var(--accent);
-  transition: transform 0.2s ease;
+/* Collapsed, the card's one control: Begin, right-aligned under the subtitle. */
+.begin {
+  display: block;
+  margin: 1.25rem 0 0 auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }
 
-.start:hover svg {
-  transform: translateY(2px);
+.begin:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
 /* Expands from nothing to the form's natural height (grid rows 0fr -> 1fr). Clipped
@@ -158,6 +189,22 @@ body {
 
 .expander.settled .expander-inner {
   overflow: visible;
+}
+
+/* The subtitle's gap to the form lives inside the expander, so the collapsed card ends at
+   the subtitle and the gap grows in with the form. */
+.intro.subtitle {
+  margin: 0.5rem 0 0;
+}
+
+.expander-inner::before {
+  content: "";
+  display: block;
+  height: 2rem;
+}
+
+.subtitle[hidden] + .expander .expander-inner::before {
+  height: 1rem;
 }
 
 /* --- Examples: the hint above the comment box and its modal --- */
@@ -197,10 +244,10 @@ dialog.examples[open] {
   animation: dialog-in 0.2s ease-out;
 }
 
+/* A plain tint, no blur: blurring the animated scene made opening and closing take
+   150-400 ms, against ~15 ms without. */
 dialog.examples::backdrop {
-  background: rgb(27 42 49 / 0.45);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgb(27 42 49 / 0.55);
 }
 
 @keyframes dialog-in {
@@ -273,11 +320,17 @@ button.close:hover:not(:disabled) {
 
 /* --- Sources: the top-right link over the scene, and the page it opens --- */
 
-.sources-link {
+/* Top-right bar: Sources, and "Show reply" while the reply's panel is put away. */
+.top-actions {
   position: fixed;
   z-index: 3;
   top: 1rem;
   right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.top-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -285,22 +338,24 @@ button.close:hover:not(:disabled) {
   border-radius: 999px;
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 4px 16px rgb(20 83 45 / 0.18);
+  border: 0;
   color: var(--ink);
+  font: inherit;
   font-weight: 550;
   text-decoration: none;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-.sources-link svg {
+.top-pill svg {
   color: var(--accent);
 }
 
-.sources-link:hover {
+.top-pill:hover {
   color: var(--accent);
 }
 
-.sources-link:focus-visible {
+.top-pill:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -512,7 +567,6 @@ table.logs .empty {
   .gate,
   .card.enter,
   .expander,
-  .start svg,
   dialog.examples[open] {
     transition: none;
     animation: none;
@@ -764,6 +818,214 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* --- While waiting and after: the comment as sent, then the turbine or the answer --- */
+/* Class names here must not match the road scene's (scene/scene.css has .bubble,
+   .rotor, .sway and others), or the scene's animations apply to them. */
+
+.comment-bubble {
+  margin: 0 0 1.75rem;
+}
+
+.comment-bubble blockquote {
+  position: relative;
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  border-radius: 14px;
+  background: #eef2f1;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The tail, bottom left, pointing at the caption. */
+.comment-bubble blockquote::after {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  bottom: -10px;
+  border-width: 10px 10px 0 0;
+  border-style: solid;
+  border-color: #eef2f1 transparent transparent;
+}
+
+.comment-bubble figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* The angry commenter under the bubble's tail while a reply is written (AngryAvatar.tsx).
+   The caption moves to the card's edge so the tail points at his head. */
+.comment-bubble figcaption:has(.avatar) {
+  margin-left: 0;
+}
+
+.avatar {
+  display: block;
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.avatar-cuss {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: avatar-cuss 1.4s ease-in-out infinite;
+}
+
+@keyframes avatar-cuss {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  25% {
+    transform: scale(1.18) rotate(-8deg);
+  }
+  50% {
+    transform: scale(0.92) rotate(6deg);
+  }
+  75% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+}
+
+.avatar-flush {
+  animation: avatar-flush 2.4s ease-in-out infinite;
+}
+
+@keyframes avatar-flush {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.avatar-brow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: avatar-brow 2.4s ease-in-out infinite;
+}
+
+@keyframes avatar-brow {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(5px);
+  }
+}
+
+.avatar-shake {
+  animation: avatar-shake 2.4s linear infinite;
+}
+
+@keyframes avatar-shake {
+  0%,
+  78%,
+  100% {
+    transform: translate(0, 0);
+  }
+  80% {
+    transform: translate(-3px, 0);
+  }
+  82% {
+    transform: translate(3px, 0);
+  }
+  84% {
+    transform: translate(-3px, 1px);
+  }
+  86% {
+    transform: translate(3px, -1px);
+  }
+  88% {
+    transform: translate(0, 0);
+  }
+}
+
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: 2rem; /* the grass ellipse spills a little below the drawing's box */
+  margin: 0.5rem 0 0.25rem;
+}
+
+/* Under the quote, slide up beside the avatar (it sits at the left, the turbine is
+   centred), so the thin top blade doesn't leave a band of empty card above it. */
+.comment-bubble + .loader {
+  margin-top: -3.5rem;
+}
+
+.loader-turbine {
+  display: block;
+  width: min(18rem, 70vw);
+  height: auto;
+  overflow: visible;
+}
+
+.loader-rotor {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: loader-spin 3s linear infinite;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: loader-sway 3s ease-in-out infinite;
+}
+
+@keyframes loader-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.loader-status {
+  min-height: 3em; /* room for the longest message, so nothing jumps as it changes */
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-rotor,
+  .loader-sway,
+  .avatar-cuss,
+  .avatar-flush,
+  .avatar-brow,
+  .avatar-shake {
+    animation: none;
+  }
+}
+
+section.error .reply-actions {
+  margin-top: 0.75rem;
+}
+
+section.error .reply-actions button {
+  margin-top: 0;
+}
+
 /* --- Results --- */
 
 .notice {
@@ -847,14 +1109,14 @@ a:hover {
 
 @media (max-width: 30rem) {
   /* Icon only; the word stays for screen readers. */
-  .sources-link {
+  .top-pill {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
     justify-content: center;
   }
 
-  .sources-link span {
+  .top-pill span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -884,4 +1146,10 @@ a:hover {
   .reply {
     padding: 1.25rem;
   }
+}
+
+/* Under the speech bubble, the bubble's own margin is the gap. */
+.comment-bubble ~ .reply,
+.comment-bubble ~ section.error {
+  margin-top: 0;
 }

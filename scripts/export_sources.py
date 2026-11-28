@@ -2,7 +2,7 @@
 
     uv run python scripts/export_sources.py
 
-Run it after changing the manifest. tests/ingest/test_manifest.py fails until you do.
+Run it after changing the manifest. service/tests/ingest/test_manifest.py fails until you do.
 """
 
 from __future__ import annotations
