@@ -143,3 +143,8 @@
 .part-build .loadwin{animation-delay:13.2s}
 .part-build .dumpA{animation-delay:13.2s}.part-build .dumpB{animation-delay:21.7s}
 .part-build .dumpApile{animation-delay:13.2s}.part-build .dumpBpile{animation-delay:21.7s}
+
+/* The front layer (grass, flowers, animals) holds still: anything moving in it makes the
+   browser redraw the whole layer every frame, and it was one of the costliest. The layer
+   still drifts with the others, and its one-off moments (wilt, bloom, popout, runf) play. */
+.px5 .blade,.px5 .nod,.px5 .bob,.px5 .graze,.px5 .graze2,.px5 .flick{animation:none}

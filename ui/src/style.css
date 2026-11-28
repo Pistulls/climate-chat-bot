@@ -112,6 +112,22 @@ body {
 }
 
 /* The one orchestrated moment: the form arrives once the road is under way. */
+/* The reply's close icon, in the card's top-right corner. */
+.card:has(> .card-close) {
+  position: relative;
+}
+
+.card:has(> .card-close) h1 {
+  padding-right: 1.75rem; /* keep the title clear of the icon */
+}
+
+button.card-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  margin: 0;
+}
+
 .card.enter {
   animation: card-enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -140,32 +156,18 @@ body {
   }
 }
 
-/* Collapsed, the title is the button that opens the card. */
-.start {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-size: 1.75rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  text-align: left;
+/* Collapsed, the card's one control: Begin, right-aligned under the subtitle. */
+.begin {
+  display: block;
+  margin: 1.25rem 0 0 auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }
 
-.start svg {
-  flex: none;
-  color: var(--accent);
-  transition: transform 0.2s ease;
-}
-
-.start:hover svg {
-  transform: translateY(2px);
+.begin:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
 /* Expands from nothing to the form's natural height (grid rows 0fr -> 1fr). Clipped
@@ -242,10 +244,10 @@ dialog.examples[open] {
   animation: dialog-in 0.2s ease-out;
 }
 
+/* A plain tint, no blur: blurring the animated scene made opening and closing take
+   150-400 ms, against ~15 ms without. */
 dialog.examples::backdrop {
-  background: rgb(27 42 49 / 0.45);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgb(27 42 49 / 0.55);
 }
 
 @keyframes dialog-in {
@@ -318,11 +320,17 @@ button.close:hover:not(:disabled) {
 
 /* --- Sources: the top-right link over the scene, and the page it opens --- */
 
-.sources-link {
+/* Top-right bar: Sources, and "Show reply" while the reply's panel is put away. */
+.top-actions {
   position: fixed;
   z-index: 3;
   top: 1rem;
   right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.top-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -330,22 +338,24 @@ button.close:hover:not(:disabled) {
   border-radius: 999px;
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 4px 16px rgb(20 83 45 / 0.18);
+  border: 0;
   color: var(--ink);
+  font: inherit;
   font-weight: 550;
   text-decoration: none;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-.sources-link svg {
+.top-pill svg {
   color: var(--accent);
 }
 
-.sources-link:hover {
+.top-pill:hover {
   color: var(--accent);
 }
 
-.sources-link:focus-visible {
+.top-pill:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -557,7 +567,6 @@ table.logs .empty {
   .gate,
   .card.enter,
   .expander,
-  .start svg,
   dialog.examples[open] {
     transition: none;
     animation: none;
@@ -945,13 +954,19 @@ a:focus-visible {
 .loader {
   display: grid;
   justify-items: center;
-  gap: 0.5rem;
+  gap: 2rem; /* the grass ellipse spills a little below the drawing's box */
   margin: 0.5rem 0 0.25rem;
+}
+
+/* Under the quote, slide up beside the avatar (it sits at the left, the turbine is
+   centred), so the thin top blade doesn't leave a band of empty card above it. */
+.comment-bubble + .loader {
+  margin-top: -3.5rem;
 }
 
 .loader-turbine {
   display: block;
-  width: min(11rem, 50vw);
+  width: min(18rem, 70vw);
   height: auto;
   overflow: visible;
 }
@@ -988,6 +1003,7 @@ a:focus-visible {
   min-height: 3em; /* room for the longest message, so nothing jumps as it changes */
   margin: 0;
   color: var(--muted);
+  font-weight: 600;
   text-align: center;
 }
 
@@ -1093,14 +1109,14 @@ a:hover {
 
 @media (max-width: 30rem) {
   /* Icon only; the word stays for screen readers. */
-  .sources-link {
+  .top-pill {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
     justify-content: center;
   }
 
-  .sources-link span {
+  .top-pill span {
     position: absolute;
     width: 1px;
     height: 1px;

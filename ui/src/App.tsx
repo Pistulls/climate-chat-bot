@@ -30,7 +30,7 @@ const STYLES: [Style, string][] = [
   ["match", "Match their tone"],
   ["neutral", "Neutral"],
 ];
-// The chat card's heading, collapsed (where it is the button that opens the card) and open.
+// The chat card's heading, collapsed and open.
 const TITLE = "Welcome to the climate sceptic chat bot";
 const FORM_DELAY_MS = 4000;
 
@@ -87,8 +87,8 @@ export default function App() {
 
   let resetFormWidget: (() => void) | undefined;
 
-  // The chat card arrives collapsed to its title and subtitle, near the top of the page,
-  // and expands downwards when the title is clicked, using the page below it.
+  // The chat card arrives collapsed to its title, subtitle and Begin button, near the top
+  // of the page, and expands downwards when Begin is clicked, using the page below it.
   const [open, setOpen] = createSignal(false);
   const [settled, setSettled] = createSignal(false); // expansion finished: stop clipping
   let commentBox: HTMLTextAreaElement | undefined;
@@ -155,6 +155,19 @@ export default function App() {
   const [sentComment, setSentComment] = createSignal("");
   // The backdrop's second part plays from the first send and stays (Scene.tsx).
   const [sentOnce, setSentOnce] = createSignal(false);
+  // The reply's panel can be put away to see the scene, and brought back from the top bar.
+  // Hidden, not removed, for the same reason as the form above.
+  const [panelClosed, setPanelClosed] = createSignal(false);
+  let reopenButton: HTMLButtonElement | undefined;
+  let panelCloseButton: HTMLButtonElement | undefined;
+  function closePanel() {
+    setPanelClosed(true);
+    requestAnimationFrame(() => reopenButton?.focus());
+  }
+  function reopenPanel() {
+    setPanelClosed(false);
+    requestAnimationFrame(() => panelCloseButton?.focus());
+  }
   // The button's words while a reply is being written, moving on every WAIT_STEP_MS: the
   // cheap models can be slow, so the page owns up to it.
   const [waitStage, setWaitStage] = createSignal(0);
@@ -214,7 +227,17 @@ export default function App() {
   return (
     <>
       <Scene renewed={sentOnce()} />
-      <a class="sources-link" href="/sources">
+      <nav class="top-actions" aria-label="Page">
+        <Show when={panelClosed()}>
+          <button type="button" class="top-pill" ref={reopenButton} onClick={reopenPanel}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z" />
+            </svg>
+            <span>Show Chat</span>
+          </button>
+        </Show>
+        <a class="top-pill" href="/sources">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
@@ -223,6 +246,7 @@ export default function App() {
         </svg>
         <span>Sources</span>
       </a>
+      </nav>
       <main class={["overlay", { "top-anchored": showForm() }]}>
         <Show when={!showForm()}>
           <section class={["card", "gate", { leaving: verified() }]} aria-hidden={verified() ? "true" : undefined}>
@@ -245,28 +269,37 @@ export default function App() {
         </Show>
 
         <Show when={showForm()}>
-          <div class="card enter">
-            <h1>
-              <Show when={!open()} fallback={TITLE}>
-                <button
-                  type="button"
-                  class="start"
-                  aria-expanded="false"
-                  aria-controls="chat-body"
-                  onClick={openChat}
-                >
-                  {TITLE}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </button>
-              </Show>
-            </h1>
+          <div class="card enter" hidden={panelClosed()}>
+            <Show when={reply()}>
+              <button
+                type="button"
+                class="close card-close"
+                aria-label="Hide this panel"
+                ref={panelCloseButton}
+                onClick={closePanel}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </Show>
+            <h1>{TITLE}</h1>
             <p class="intro subtitle" hidden={!composing()}>
               Type or paste a social media opinion you think is incorrect and the chat bot will
               respond with a factual reply based on reliable sources
             </p>
+            <Show when={!open()}>
+              <button
+                type="button"
+                class="begin"
+                aria-expanded="false"
+                aria-controls="chat-body"
+                onClick={openChat}
+              >
+                Begin
+              </button>
+            </Show>
 
             <div
               id="chat-body"
