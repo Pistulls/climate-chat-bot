@@ -93,13 +93,14 @@ test("reads an API error message", async () => {
   });
 });
 
-test("turnstile_failed, 429, 500, 502 and 503 offer retry; 400s don't", async () => {
+test("turnstile_failed, 429, 500, 502 and 503 offer retry; 400s and sold_out don't", async () => {
   const cases: [number, string, boolean][] = [
     [403, "turnstile_failed", true],
     [429, "rate_limited", true],
     [500, "internal", true],
     [502, "upstream_error", true],
     [503, "unavailable", true],
+    [503, "sold_out", false],
     [400, "bad_request", false],
     [400, "comment_too_long", false],
     [400, "subject_too_long", false],

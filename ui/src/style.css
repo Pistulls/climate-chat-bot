@@ -599,6 +599,53 @@ form {
   gap: 1.25rem;
 }
 
+/* Wraps every control so one disabled attribute reaches them all; adds no box of its own,
+   so the form's grid still lays them out. */
+fieldset.form-lock {
+  display: contents;
+}
+
+/* Sold out (the API's sold_out): the form greys out under a stamped band across it. */
+form.sold-out {
+  position: relative;
+}
+
+form.sold-out > .form-lock > * {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.sold-out-banner {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: -1rem;
+  right: -1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border-block: 3px solid #fff;
+  background: var(--error);
+  box-shadow: 0 10px 30px rgb(27 42 49 / 0.3);
+  color: #fff;
+  text-align: center;
+  transform: translateY(-50%) rotate(-6deg);
+}
+
+.sold-out-banner strong {
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.sold-out-banner span {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
 .field {
   display: grid;
   gap: 0.375rem;

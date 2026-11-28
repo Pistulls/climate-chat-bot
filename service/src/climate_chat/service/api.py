@@ -41,6 +41,16 @@ def unavailable() -> ApiError:
     return ApiError(503, "unavailable", "Sorry, I can't answer right now. Please try later.")
 
 
+def sold_out() -> ApiError:
+    """503: the OpenRouter key's credit cap is spent. Nothing works until it's topped up, so
+    the page closes the form rather than offering Retry."""
+    return ApiError(
+        503,
+        "sold_out",
+        "The chat bot has used up its credit for now. Please come back later.",
+    )
+
+
 def upstream_error() -> ApiError:
     """502: a model call failed, or its output failed the checks after one retry."""
     return ApiError(
