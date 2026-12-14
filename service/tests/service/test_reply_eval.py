@@ -1,11 +1,12 @@
 from pathlib import Path
 
 import pytest
+from botocore.exceptions import ClientError
 from test_cards import CARD
 
 from climate_chat.openrouter import ChatResult
 from climate_chat.service.cards import AnswerCard
-from climate_chat.service.evaluate import Case, Outcome, load_cases, render_report
+from climate_chat.service.evaluate import Case, Outcome, fill_passages, load_cases, render_report
 from climate_chat.service.pipeline import PipelineResult, Trace
 
 
@@ -99,3 +100,47 @@ def test_report_shows_failures():
         {"role": "reply", "problems": ["the reply uses the number 12"], "output": "{}"}
     )
     assert "the reply uses the number 12" in render_report([o])
+
+
+class FakeSources:
+    def __init__(self, found=None, error=None):
+        self.found, self.error, self.asked = found or {}, error, []
+
+    def get(self, keys):
+        self.asked.append(list(keys))
+        if self.error:
+            raise self.error
+        return {k: self.found[k] for k in keys if k in self.found}
+
+
+def card_trace(**passages):
+    return Trace(card=AnswerCard.from_dict(CARD), passages=dict(passages))
+
+
+def test_fill_passages_fetches_only_missing_cited_chunks():
+    card = AnswerCard.from_dict(CARD)
+    have, *missing = card.source_ids
+    sources = FakeSources(
+        {sid: {"title": "T", "chunk_text": f"text {sid}"} for sid in missing[:-1]}
+    )
+    trace = card_trace(**{have: {"title": "T", "text": "already"}})
+    fill_passages(trace, sources)
+    assert sources.asked == [missing]
+    assert trace.passages[have]["text"] == "already"
+    assert trace.passages[missing[0]] == {"title": "T", "text": f"text {missing[0]}"}
+    assert missing[-1] not in trace.passages  # not in the index: left out, not empty
+
+
+def test_fill_passages_does_nothing_without_card_or_when_complete():
+    sources = FakeSources()
+    fill_passages(Trace(), sources)
+    card = AnswerCard.from_dict(CARD)
+    fill_passages(card_trace(**{s: {"title": "", "text": "x"} for s in card.source_ids}), sources)
+    assert sources.asked == []
+
+
+def test_fill_passages_survives_an_aws_error():
+    error = ClientError({"Error": {"Code": "AccessDeniedException"}}, "GetVectors")
+    trace = card_trace()
+    fill_passages(trace, FakeSources(error=error))
+    assert trace.passages == {}

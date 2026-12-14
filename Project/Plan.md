@@ -12,6 +12,7 @@ Index of project work. The design is in [Design.md](Design.md); each plan lives 
 | 04 | [Solid UI](Plans/04.UI.md) | Done | One-shot page at climate-chat.<domain>, minimal styling, pnpm with every package audited. Works end to end in prod with real Turnstile tokens (hostname and action checked); not launched: licences and the concurrency quota are still open. Runbook: [README.md](../README.md#ui) |
 | 05 | [Comment context (`subject`, `thread`)](Plans/05.Context.md) | Done | Two optional free-text fields, treated as an attack vector, used by Classify and ResponseBot only. Live in prod (PR #9). Showed the heat-pump source gap |
 | 06 | [Embeddings on Amazon Titan V2](Plans/06.Embeddings.md) | Done | Embeddings on Bedrock in eu-west-2, not OpenRouter. 2,115 chunks including 11 new UK sources; 18/20 myths; cache miss 4.7–7.7 s. Follow-ups: the two weak myths, and #35 needs a printout of its tables |
+| 07 | [LLM judge for the reply evaluation](Plans/07.Judge.md) | In progress | Phase 1 done (passages for the judge). Offline judge in `evaluate.py`: card graded against its cited passages, reply scored 1–5 on five criteria plus hard fails. Checked with planted-fault traps, agreement with your grades and a committed baseline. Open: the judge model |
 
 Status values: Not started, Planned, In progress, Done.
 
@@ -108,3 +109,7 @@ Status values: Not started, Planned, In progress, Done.
 - **The indexes are replaced in place** (approach A). The code merges first, then one Terraform merge, then prod is re-ingested straight away. A few minutes without claims is acceptable before launch.
 - **12 UK sources (#30–#41) joined the corpus in the same run**, all under the Open Government Licence. #35 (Boiler Upgrade Scheme statistics) isn't ingested: the release is a spreadsheet, and its printout was charts only; #36 covers the same numbers.
 - **The model id picks the provider:** `amazon.` ids use Bedrock, everything else OpenRouter. No new setting.
+
+### 07. LLM judge
+
+No decisions recorded yet. Open: the judge model, and whether to sample live replies later.

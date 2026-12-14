@@ -161,6 +161,22 @@ def test_full_reply_on_cache_miss():
     assert sources.queries[0]["topK"] == 5
 
 
+def test_trace_keeps_passages_on_miss():
+    pipeline, *_ = make()
+    _out, trace = run(pipeline)
+    assert set(trace.passages) == {c["key"] for c in CHUNKS}
+    assert trace.passages["24-0003"] == {
+        "title": "Ember 2025",
+        "text": "Solar made 7% of electricity in 2024.",
+    }
+
+
+def test_trace_has_no_passages_on_hit():
+    pipeline, *_ = make(cache_results=[cached_entry()])
+    _out, trace = run(pipeline)
+    assert trace.passages == {}
+
+
 def test_not_a_claim_makes_one_call():
     chat = FakeChat(classify=[{**CLASSIFICATION, "is_sceptical": False}])
     pipeline, chat, sources, cache = make(chat)

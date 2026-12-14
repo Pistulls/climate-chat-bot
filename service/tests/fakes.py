@@ -42,6 +42,16 @@ class FakeS3Vectors:
         for k in kwargs["keys"]:
             self.stored.pop(k, None)
 
+    def get_vectors(self, **kwargs):
+        self.calls.append(("get", kwargs))
+        return {
+            "vectors": [
+                {"key": k, "metadata": self.stored[k].get("metadata", {})}
+                for k in kwargs["keys"]
+                if k in self.stored
+            ]
+        }
+
     def query_vectors(self, **kwargs):
         self.calls.append(("query", kwargs))
         return {

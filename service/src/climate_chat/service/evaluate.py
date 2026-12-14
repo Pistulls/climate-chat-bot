@@ -15,10 +15,13 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from climate_chat.config import repo_root
 from climate_chat.service.api import PLATFORMS, STYLES, ApiError
-from climate_chat.service.pipeline import PipelineResult, Trace
+from climate_chat.service.pipeline import PipelineResult, Trace, passage
 from climate_chat.service.prompts import reply_length
+from climate_chat.vectors import VectorIndex
 
 EXPECT = ("reply", "not_a_claim", "any")
 
@@ -70,6 +73,23 @@ def load_cases(path: Path | None = None) -> list[Case]:
             )
         )
     return cases
+
+
+def fill_passages(trace: Trace, sources: VectorIndex) -> None:
+    """Give a cache hit the text of its card's cited chunks, which a cache miss already has
+    from the search. A chunk that can't be fetched is left out, so the judge sees it as
+    missing rather than unsupported."""
+    if trace.card is None:
+        return
+    wanted = [sid for sid in trace.card.source_ids if sid not in trace.passages]
+    if not wanted:
+        return
+    try:
+        found = sources.get(wanted)
+    except (ClientError, BotoCoreError) as e:
+        print(f"couldn't fetch passages {wanted}: {e}")
+        return
+    trace.passages.update({key: passage(meta) for key, meta in found.items()})
 
 
 def _cell(text: str) -> str:
@@ -168,6 +188,7 @@ def main() -> None:
                 )
             except ApiError as e:
                 error = e.code
+            fill_passages(trace, pipeline.sources)
             outcomes.append(Outcome(case, run, result, error, trace, time.monotonic() - start))
             print(f"run {run}: {case.note[:50]:50} {result.outcome if result else error}")
     out = repo_root() / "build" / "reports" / "replies.md"

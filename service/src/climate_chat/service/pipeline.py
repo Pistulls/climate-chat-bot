@@ -60,6 +60,9 @@ class Trace:
     cards_category: str | None = None
     cached: bool = False
     card: AnswerCard | None = None  # for evaluation reports
+    # Retrieved chunks by key ({title, text}), for the evaluation's judge. Filled on a cache
+    # miss only: a cache hit has no search, so the evaluation fetches them by key.
+    passages: dict[str, dict[str, str]] = field(default_factory=dict)
     # One entry per failed attempt: {role, problems, output}, so a 502 can be diagnosed.
     failures: list[dict[str, Any]] = field(default_factory=list)
 
@@ -79,6 +82,11 @@ class _Retry(Exception):
     def __init__(self, problems: list[str]):
         super().__init__("; ".join(problems))
         self.problems = problems
+
+
+def passage(meta: dict[str, Any]) -> dict[str, str]:
+    """A chunk's title and text from its index metadata, as the judge reads it."""
+    return {"title": str(meta.get("title", "")), "text": str(meta.get("chunk_text", ""))}
 
 
 def _pages(meta: dict[str, Any]) -> str:
@@ -195,6 +203,7 @@ class Pipeline:
         if not matches:
             raise upstream_error()
         retrieved = {m.key for m in matches}
+        trace.passages = {m.key: passage(m.metadata) for m in matches}
 
         def parse_card(data: Any) -> AnswerCard:
             card = AnswerCard.from_dict(data)
