@@ -112,7 +112,7 @@ class TestServiceSettings:
         assert (s.rate_limit_per_minute, s.rate_limit_per_day) == (10, 100)
         assert (s.max_comment_chars, s.log_ttl_days) == (1000, 90)
         assert (s.max_subject_chars, s.max_thread_chars) == (300, 1000)
-        assert s.max_tokens == {"classify": 200, "facts": 1000, "reply": 300}
+        assert s.max_tokens == {"classify": 200, "facts": 1000, "reply": 300, "judge": 4000}
         assert s.cache_max_distance == 0.15
         assert s.excluded_licences == ()
         assert s.client_ip_header == "cloudfront-viewer-address"
@@ -142,7 +142,7 @@ class TestServiceSettings:
         assert (s.rate_limit_per_minute, s.rate_limit_per_day) == (3, 30)
         assert (s.max_comment_chars, s.log_ttl_days) == (500, 7)
         assert (s.max_subject_chars, s.max_thread_chars) == (120, 800)
-        assert s.max_tokens == {"classify": 120, "facts": 600, "reply": 250}
+        assert s.max_tokens == {"classify": 120, "facts": 600, "reply": 250, "judge": 4000}
         assert s.cache_max_distance == 0.1
         assert s.client_ip_header == "x-forwarded-for"
         assert s.openrouter_key_param == "/climate-chat/prod/openrouter-api-key"
@@ -190,7 +190,7 @@ class TestServiceSettings:
 def test_tuned_max_tokens_defaults():
     from climate_chat.config import DEFAULT_MAX_TOKENS
 
-    assert DEFAULT_MAX_TOKENS == {"classify": 200, "facts": 1000, "reply": 300}
+    assert DEFAULT_MAX_TOKENS == {"classify": 200, "facts": 1000, "reply": 300, "judge": 4000}
 
 
 def test_no_repo_root_means_no_dotenv(monkeypatch):

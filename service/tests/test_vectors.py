@@ -62,3 +62,23 @@ def test_query_without_filter_sends_none():
 
 def test_dimension():
     assert index(FakeS3Vectors(dimension=1536)).dimension() == 1536
+
+
+def test_get_returns_metadata_by_key_in_batches_of_100():
+    fake = FakeS3Vectors()
+    vi = index(fake)
+    vi.put([record(f"05-{i:04d}") for i in range(150)])
+    wanted = [f"05-{i:04d}" for i in range(150)] + ["99-0001", "05-0000"]
+    found = vi.get(wanted)
+    assert len(found) == 150 and "99-0001" not in found
+    assert found["05-0007"] == {"source_id": "05"}
+    gets = [kw for op, kw in fake.calls if op == "get"]
+    assert [len(g["keys"]) for g in gets] == [100, 51]  # the repeated key is asked for once
+    assert gets[0]["returnMetadata"] is True and gets[0]["returnData"] is False
+    assert gets[0]["indexName"] == "sources"
+
+
+def test_get_nothing_makes_no_call():
+    fake = FakeS3Vectors()
+    assert index(fake).get([]) == {}
+    assert fake.calls == []

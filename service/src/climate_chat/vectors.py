@@ -1,7 +1,7 @@
 """S3 Vectors helpers shared by ingestion (put, list, delete) and the service (query).
 
-One `VectorIndex` wraps one index in one vector bucket. Batches respect the service limit of
-500 vectors per PutVectors or DeleteVectors call.
+One `VectorIndex` wraps one index in one vector bucket. Batches respect the service limits of
+500 vectors per PutVectors or DeleteVectors call and 100 keys per GetVectors call.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import numpy as np
 from climate_chat.config import Settings
 
 BATCH = 500  # S3 Vectors limit per PutVectors / DeleteVectors call
+GET_BATCH = 100  # S3 Vectors limit per GetVectors call
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,17 @@ class VectorIndex:
         for batch in batches(keys):
             self.client.delete_vectors(**self._where(), keys=list(batch))
         return len(keys)
+
+    def get(self, keys: Iterable[str]) -> dict[str, dict[str, Any]]:
+        """Metadata by key, without the vectors. Keys not in the index are left out."""
+        keys = list(dict.fromkeys(keys))
+        found: dict[str, dict[str, Any]] = {}
+        for batch in batches(keys, GET_BATCH):
+            response = self.client.get_vectors(
+                **self._where(), keys=list(batch), returnData=False, returnMetadata=True
+            )
+            found.update({v["key"]: v.get("metadata", {}) for v in response.get("vectors", [])})
+        return found
 
     def query(
         self,

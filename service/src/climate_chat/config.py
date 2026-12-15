@@ -29,7 +29,8 @@ SSM_PARAMS = {
 }
 
 # Starting points from Design.md; tuned in plan 03 and overridden by environment variables.
-DEFAULT_MAX_TOKENS = {"classify": 200, "facts": 1000, "reply": 300}
+# judge: the evaluation's LLM judge (plan 07), which reasons before it grades.
+DEFAULT_MAX_TOKENS = {"classify": 200, "facts": 1000, "reply": 300, "judge": 4000}
 DEFAULT_CACHE_MAX_DISTANCE = 0.15
 
 
@@ -180,6 +181,7 @@ class ServiceSettings:
     model_facts: str
     model_reply: str
     model_fallback: str
+    model_judge: str | None  # the reply evaluation's judge only; not set in the Lambda
     rate_limit_per_minute: int
     rate_limit_per_day: int
     max_comment_chars: int
@@ -247,6 +249,7 @@ def load_service_settings(
         model_facts=require("MODEL_FACTS"),
         model_reply=require("MODEL_REPLY"),
         model_fallback=require("MODEL_FALLBACK"),
+        model_judge=get("MODEL_JUDGE") or None,
         rate_limit_per_minute=positive_int("RATE_LIMIT_PER_MINUTE", 10),
         rate_limit_per_day=positive_int("RATE_LIMIT_PER_DAY", 100),
         max_comment_chars=positive_int("MAX_COMMENT_CHARS", 1000),
