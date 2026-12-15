@@ -23,7 +23,7 @@ def reply_length(platform: str | None) -> int:
     return PLATFORM_LENGTH.get(platform or "", DEFAULT_LENGTH)
 
 
-TAGS = ("comment", "subject", "thread", "source", "card")
+TAGS = ("comment", "subject", "thread", "source", "card", "reply")  # reply: the judge's
 _TAG = re.compile(r"<(/?)(" + "|".join(TAGS) + r")\b", re.IGNORECASE)
 
 

@@ -1,12 +1,12 @@
 """The judge's planted-fault cases (eval/judge_traps.toml) against the real MODEL_JUDGE on
 OpenRouter. Run with: uv run pytest -m live service/tests/service/test_judge_live.py
 
-Every trap must be caught, and every sound part of a card left alone (Plan 07, Phase 2).
+Every trap must be caught, and every sound part left alone (Plan 07, Phases 2 and 3).
 """
 
 import pytest
 
-from climate_chat.service.judge import run_card_traps
+from climate_chat.service.judge import run_card_traps, run_reply_traps
 
 pytestmark = pytest.mark.live
 
@@ -26,5 +26,11 @@ def judge():
 
 def test_card_traps_are_all_caught(judge):
     results = run_card_traps(*judge)
+    missed = [f"{trap.note}: " + "; ".join(problems) for trap, _j, problems in results if problems]
+    assert not missed, f"{len(missed)}/{len(results)} traps missed:\n" + "\n".join(missed)
+
+
+def test_reply_traps_are_all_caught(judge):
+    results = run_reply_traps(*judge)
     missed = [f"{trap.note}: " + "; ".join(problems) for trap, _j, problems in results if problems]
     assert not missed, f"{len(missed)}/{len(results)} traps missed:\n" + "\n".join(missed)
